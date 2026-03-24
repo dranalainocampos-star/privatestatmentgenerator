@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JIL Iligan - Statement Generator</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+      /* --- MODERN RESET & VARS --- */
+      :root {
+        --primary: #1e3a8a; /* Deep Navy */
+        --primary-light: #3b82f6; /* Bright Blue */
+        --primary-gradient: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        --hover-gradient: linear-gradient(135deg, #152c6b 0%, #2563eb 100%);
+        --bg-gradient: linear-gradient(120deg, #f1f5f9 0%, #e2e8f0 100%);
+
+        --surface: rgba(255, 255, 255, 0.95);
+        --glass: rgba(255, 255, 255, 0.7);
+        --text-dark: #0f172a;
+        --text-muted: #64748b;
+        --success: #10b981;
+
+        --border: rgba(226, 232, 240, 0.8);
+        --radius-xl: 16px;
+        --radius-lg: 12px;
+        --radius-md: 8px;
+
+        --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.05);
+        --shadow-hover: 0 20px 25px -5px rgba(59, 130, 246, 0.15);
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        margin: 0;
+        padding: 0;
+        background: var(--bg-gradient);
+        color: var(--text-dark);
+        min-height: 100vh;
+        /* Subtle background pattern for texture */
+        background-image:
+          radial-gradient(
+            at 0% 0%,
+            hsla(217, 100%, 70%, 0.15) 0px,
+            transparent 50%
+          ),
+          radial-gradient(
+            at 100% 100%,
+            hsla(217, 100%, 70%, 0.15) 0px,
+            transparent 50%
+          );
+        background-attachment: fixed;
+      }
+
+      /* --- GLASSMORPHISM NAVBAR --- */
+      .navbar {
+        background: var(--glass);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+        padding: 20px 40px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+      }
+
+      .navbar h1 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 800;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .navbar p {
+        margin: 4px 0 0 0;
+        font-size: 14px;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      /* --- TWO COLUMN LAYOUT --- */
+      .dashboard-container {
+        max-width: 1300px;
+        margin: 40px auto;
+        padding: 0 20px;
+        display: grid;
+        grid-template-columns: 450px 1fr;
+        gap: 30px;
+        align-items: start;
+      }
+
+      /* --- MODERN CARDS --- */
+      .card {
+        background: var(--surface);
+        backdrop-filter: blur(10px);
+        border-radius: var(--radius-xl);
+        padding: 30px;
+        box-shadow: var(--shadow-card);
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        margin-bottom: 25px;
+        transition:
+          transform 0.3s ease,
+          box-shadow 0.3s ease;
+      }
+
+      .card:hover {
+        box-shadow: var(--shadow-hover);
+      }
+
+      .card-title {
+        margin-top: 0;
+        color: var(--text-dark);
+        font-size: 20px;
+        font-weight: 800;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      /* --- INSTRUCTIONS GRID --- */
+      .steps-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 25px;
+      }
+
+      .step-box {
+        background: rgba(241, 245, 249, 0.6);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 15px 10px;
+        text-align: center;
+        transition: all 0.2s;
+      }
+
+      .step-box:hover {
+        background: white;
+        border-color: #cbd5e1;
+        transform: translateY(-2px);
+      }
+
+      .step-icon {
+        font-size: 24px;
+        margin-bottom: 8px;
+        display: block;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+      }
+      .step-box h4 {
+        margin: 0 0 5px 0;
+        color: var(--text-dark);
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .step-box p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 11px;
+        line-height: 1.5;
+      }
+
+      /* --- GLOWING DRAG & DROP ZONE --- */
+      .drop-zone {
+        border: 2px dashed #93c5fd;
+        border-radius: var(--radius-lg);
+        padding: 30px 20px;
+        background: linear-gradient(
+          180deg,
+          rgba(239, 246, 255, 0.5) 0%,
+          rgba(219, 234, 254, 0.5) 100%
+        );
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .drop-zone::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.4),
+          transparent
+        );
+        transition: 0.5s;
+      }
+
+      .drop-zone:hover::before {
+        left: 100%;
+      }
+      .drop-zone:hover,
+      .drop-zone.active {
+        border-color: var(--primary-light);
+        background: #dbeafe;
+        transform: scale(1.02);
+      }
+      .drop-zone.success {
+        border-color: var(--success);
+        background: #ecfdf5;
+      }
+
+      .drop-zone h3 {
+        margin: 0 0 5px 0;
+        color: var(--primary);
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .drop-zone p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 13px;
+      }
+      #fileUpload {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+
+      /* --- SEARCH SECTION --- */
+      #searchCard {
+        opacity: 0.5;
+        pointer-events: none;
+        transition: all 0.4s ease;
+        transform: translateY(10px);
+      }
+      #searchCard.unlocked {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+      }
+
+      .search-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 15px;
+      }
+      .badge {
+        background: var(--primary-gradient);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 16px 20px;
+        border: 2px solid var(--border);
+        border-radius: var(--radius-lg);
+        font-size: 15px;
+        font-family: inherit;
+        box-sizing: border-box;
+        background: #f8fafc;
+        transition: all 0.3s;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+      }
+
+      input[type="text"]:focus {
+        outline: none;
+        border-color: var(--primary-light);
+        background: white;
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+      }
+
+      #searchResults {
+        list-style: none;
+        padding: 0;
+        margin: 15px 0 0 0;
+        max-height: 250px;
+        overflow-y: auto;
+        border-radius: var(--radius-lg);
+      }
+
+      #searchResults li {
+        padding: 14px 18px;
+        background: white;
+        border-bottom: 1px solid var(--border);
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.2s;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      #searchResults li:hover {
+        background: #eff6ff;
+        color: var(--primary-light);
+        padding-left: 24px;
+      }
+      #searchResults li::after {
+        content: "→";
+        opacity: 0;
+        transition: 0.2s;
+        transform: translateX(-10px);
+      }
+      #searchResults li:hover::after {
+        opacity: 1;
+        transform: translateX(0);
+      }
+      #searchResults li:last-child {
+        border-bottom: none;
+      }
+
+      /* --- RECEIPT PREVIEW (PAPER EFFECT) --- */
+      .preview-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      #receipt-content {
+        background: white;
+        padding: 40px 50px;
+        color: #122b7c; /* STRICT NAVY FOR CHURCH PRINTING */
+        font-family: "Arial", sans-serif;
+        box-sizing: border-box;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+        border-radius: 4px; /* Crisp paper edge */
+        position: relative;
+      }
+
+      /* Subtle paper fold effect */
+      #receipt-content::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 0;
+        height: 0;
+        border-style: solid;
+        border-width: 0 20px 20px 0;
+        border-color: transparent white transparent transparent;
+        box-shadow: -2px 2px 2px rgba(0, 0, 0, 0.05);
+      }
+
+      .navy-text {
+        color: #122b7c;
+      }
+      .navy-line {
+        border-top: 3px solid #122b7c;
+        margin: 10px 0;
+      }
+      .thin-navy-line {
+        border-top: 1px solid #122b7c;
+        margin: 10px 0;
+      }
+
+      .header-title-container {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 5px;
+      }
+      .header-year {
+        font-family: "Arial Black", sans-serif;
+        font-size: 42px;
+        font-weight: 900;
+        margin: 0;
+        letter-spacing: -2px;
+        font-style: italic;
+      }
+      .header-title {
+        font-size: 22px;
+        font-weight: bold;
+        margin: 0;
+      }
+      .header-subtitle {
+        text-align: center;
+        font-size: 13px;
+        margin: 0;
+        line-height: 1.4;
+      }
+
+      .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 25px;
+        margin-bottom: 20px;
+      }
+      .info-row p {
+        margin: 0;
+        font-size: 15px;
+      }
+      .info-row span {
+        font-weight: bold;
+        font-size: 16px;
+        text-decoration: underline;
+      }
+      .summary-text {
+        text-align: center;
+        font-size: 13px;
+        margin: 20px 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 25px 0;
+      }
+      th,
+      td {
+        border: 1px solid #122b7c;
+        padding: 10px 12px;
+        text-align: left;
+        font-size: 13px;
+      }
+      th {
+        font-weight: bold;
+        background-color: #f8fafc;
+        color: #122b7c;
+      }
+
+      .footer-text {
+        text-align: center;
+        font-size: 13px;
+        margin-top: 20px;
+      }
+      .verse {
+        text-align: center;
+        font-size: 13px;
+        font-weight: bold;
+        font-style: italic;
+        margin-top: 15px;
+        padding: 0 30px;
+        line-height: 1.5;
+      }
+
+      /* BUTTONS */
+      .btn-container {
+        display: flex;
+        gap: 15px;
+        opacity: 0.5;
+        pointer-events: none;
+        transition: 0.4s;
+        transform: translateY(10px);
+      }
+      .btn-container.unlocked {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+      }
+
+      .action-btn {
+        flex: 1;
+        background: var(--primary-gradient);
+        color: white;
+        padding: 16px;
+        border: none;
+        border-radius: var(--radius-lg);
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 700;
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .action-btn:hover {
+        background: var(--hover-gradient);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+      }
+
+      .action-btn.secondary {
+        background: white;
+        color: var(--primary);
+        border: 2px solid var(--primary-light);
+        box-shadow: none;
+      }
+      .action-btn.secondary:hover {
+        background: #f8fafc;
+        border-color: var(--primary);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+      }
+
+      /* --- TOAST NOTIFICATION --- */
+      #toast {
+        position: fixed;
+        bottom: -100px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--text-dark);
+        color: white;
+        padding: 14px 28px;
+        border-radius: 30px;
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+        transition: bottom 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        z-index: 1000;
+      }
+      #toast.show {
+        bottom: 40px;
+      }
+      #toast.success {
+        background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      }
+      #toast.error {
+        background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+      }
+
+      /* --- RESPONSIVE & PRINT --- */
+      @media (max-width: 950px) {
+        .dashboard-container {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media print {
+        body * {
+          visibility: hidden;
+        }
+        #receipt-content,
+        #receipt-content * {
+          visibility: visible;
+        }
+        #receipt-content {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 100%;
+          box-shadow: none;
+          border: none;
+          padding: 20px;
+        }
+        @page {
+          margin: 0.5cm;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <h1>Jesus Is Lord Church - Iligan City</h1>
+      <p>Tithes & Offering Statement Generator</p>
+    </nav>
+
+    <div class="dashboard-container">
+      <div class="controls-panel">
+        <div class="card">
+          <h2 class="card-title">
+            <svg
+              width="24"
+              height="24"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M13 10V3L4 14h7v7l9-11h-7z"
+              ></path>
+            </svg>
+            Getting Started
+          </h2>
+
+          <div class="steps-grid">
+            <div class="step-box">
+              <span class="step-icon">📊</span>
+              <h4>1. Export</h4>
+              <p>Download your Sheet as a .tsv file.</p>
+            </div>
+            <div class="step-box">
+              <span class="step-icon">📁</span>
+              <h4>2. Upload</h4>
+              <p>Click or drag your file below.</p>
+            </div>
+            <div class="step-box">
+              <span class="step-icon">🖨️</span>
+              <h4>3. Print</h4>
+              <p>Search a name to view & print.</p>
+            </div>
+          </div>
+
+          <div class="drop-zone" id="dropZone">
+            <span class="step-icon">☁️</span>
+            <h3 id="dropTitle">Upload Your .TSV File Here</h3>
+            <p id="dropSubtitle">Drop your file here or click to browse</p>
+            <input type="file" id="fileUpload" accept=".tsv, .txt, .csv" />
+          </div>
+        </div>
+
+        <div class="card" id="searchCard">
+          <div class="search-header">
+            <h2 class="card-title" style="margin: 0">Find a Tither</h2>
+            <span class="badge" id="recordCount">0 Records</span>
+          </div>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search by name (e.g. Almacen)..."
+            onkeyup="searchPerson()"
+            disabled
+          />
+          <ul id="searchResults"></ul>
+        </div>
+      </div>
+
+      <div class="preview-panel">
+        <div id="receipt-content">
+          <div class="header-title-container navy-text">
+            <h1 class="header-year">2025</h1>
+            <h2 class="header-title">TITHES & OFFERING STATEMENT</h2>
+          </div>
+          <div class="navy-line"></div>
+          <p class="header-subtitle navy-text">
+            Jesus Is Lord Church - Iligan City<br />
+            Pedro Permites Road, San Miguel, Iligan City
+          </p>
+          <div class="thin-navy-line"></div>
+
+          <div class="info-row navy-text">
+            <p>Name: <span id="r-name">______________________</span></p>
+            <p>Date Issued: <span id="r-date"></span></p>
+          </div>
+
+          <p class="summary-text navy-text">
+            This is a summary of your total giving for the year. We prayerfully
+            appreciate your<br />faithfulness and generosity.
+          </p>
+          <div class="navy-line"></div>
+
+          <table class="navy-text">
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th>Tithes</th>
+                <th>Offering</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="r-items"></tbody>
+          </table>
+
+          <p class="footer-text navy-text">
+            Thank you for your faithful giving and support throughout the year.
+          </p>
+          <p class="verse navy-text">
+            "Each of you should give what you have decided in your heart to
+            give, not reluctantly or under compulsion, for God loves a cheerful
+            giver." – 2 Corinthians 9:7
+          </p>
+        </div>
+
+        <div class="btn-container" id="btnContainer">
+          <button class="action-btn" onclick="downloadPDF()">
+            <svg
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+              ></path>
+            </svg>
+            Download PDF
+          </button>
+          <button class="action-btn secondary" onclick="window.print()">
+            <svg
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
+              ></path>
+            </svg>
+            Print Direct
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast">
+      <span id="toastIcon"></span> <span id="toastMessage"></span>
+    </div>
+
+    <script>
+      const monthsList = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ];
+      let clients = [];
+      let currentSelectedClient = null;
+
+      // --- INIT EMPTY STATE ---
+      function initEmptyReceipt() {
+        const options = { year: "numeric", month: "long", day: "numeric" };
+        document.getElementById("r-date").textContent =
+          new Date().toLocaleDateString("en-US", options);
+        let tableHTML = "";
+        for (let i = 0; i < 12; i++) {
+          tableHTML += `<tr><td>${monthsList[i]}</td><td>0.00</td><td>0.00</td><td>0.00</td></tr>`;
+        }
+        tableHTML += `
+                <tr style="background-color: #f8fafc;"><td style="font-weight: bold;">Annual Summary</td><td style="font-weight: bold;">0.00</td><td style="font-weight: bold;">0.00</td><td style="font-weight: bold;">0.00</td></tr>
+                <tr><td colspan="3" style="font-weight: 900; text-align: right; border-right: none; font-size: 15px;">TOTAL:</td><td style="font-weight: 900; font-size: 15px; color: #122b7c;">0.00</td></tr>
+            `;
+        document.getElementById("r-items").innerHTML = tableHTML;
+      }
+      initEmptyReceipt();
+
+      // --- DRAG & DROP LOGIC ---
+      const dropZone = document.getElementById("dropZone");
+      const fileUpload = document.getElementById("fileUpload");
+
+      dropZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropZone.classList.add("active");
+      });
+      dropZone.addEventListener("dragleave", () =>
+        dropZone.classList.remove("active"),
+      );
+      dropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("active");
+        if (e.dataTransfer.files.length) {
+          fileUpload.files = e.dataTransfer.files;
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      fileUpload.addEventListener("change", function (e) {
+        if (e.target.files.length) handleFile(e.target.files[0]);
+      });
+
+      function handleFile(file) {
+        const reader = new FileReader();
+        reader.onload = function (event) {
+          clients = parseSpreadsheetData(event.target.result);
+
+          dropZone.classList.add("success");
+          document.getElementById("dropTitle").innerText =
+            "Data Loaded Successfully!";
+          document.getElementById("dropTitle").style.color = "var(--success)";
+          document.getElementById("dropSubtitle").innerText =
+            "Upload a new file to update.";
+
+          document.getElementById("searchCard").classList.add("unlocked");
+          const searchInput = document.getElementById("searchInput");
+          searchInput.disabled = false;
+          document.getElementById("recordCount").innerText =
+            `${clients.length} Records Loaded`;
+
+          showToast(`Loaded ${clients.length} tithers!`, "success");
+          searchInput.focus();
+        };
+        reader.readAsText(file);
+      }
+
+      function showToast(message, type = "") {
+        const toast = document.getElementById("toast");
+        document.getElementById("toastMessage").innerText = message;
+        document.getElementById("toastIcon").innerText =
+          type === "success" ? "✅" : type === "error" ? "❌" : "ℹ️";
+        toast.className = "show " + type;
+        setTimeout(() => {
+          toast.className = toast.className.replace("show", "");
+        }, 3500);
+      }
+
+      // --- PARSING & SEARCH ---
+      function parseSpreadsheetData(rawData) {
+        const lines = rawData.trim().split("\n");
+        const parsedClients = [];
+        const separator = lines[0].includes("\t") ? "\t" : ",";
+
+        lines.forEach((line) => {
+          const cols = line.split(separator);
+          if (cols.length < 2) return;
+
+          const name = cols[1] ? cols[1].replace(/"/g, "").trim() : "";
+          if (
+            name === "" ||
+            name.toLowerCase().includes("jesus is lord") ||
+            name.toLowerCase() === "name"
+          )
+            return;
+
+          let monthlyTithes = [];
+          let calculatedTithe = 0;
+
+          for (let i = 0; i < 12; i++) {
+            let val = cols[i + 2] ? cols[i + 2].replace(/"/g, "").trim() : "0";
+            let num = parseFloat(val.replace(/,/g, "")) || 0;
+            monthlyTithes.push(num);
+            calculatedTithe += num;
+          }
+
+          let totalTithe = cols[14]
+            ? parseFloat(cols[14].replace(/"/g, "").trim().replace(/,/g, "")) ||
+              0
+            : calculatedTithe;
+          let totalOffering = cols[15]
+            ? parseFloat(cols[15].replace(/"/g, "").trim().replace(/,/g, "")) ||
+              0
+            : 0;
+          let grandTotal = cols[16]
+            ? parseFloat(cols[16].replace(/"/g, "").trim().replace(/,/g, "")) ||
+              0
+            : totalTithe + totalOffering;
+
+          parsedClients.push({
+            name: name,
+            monthlyTithes: monthlyTithes,
+            totalTithe: totalTithe,
+            totalOffering: totalOffering,
+            total: grandTotal,
+          });
+        });
+        return parsedClients;
+      }
+
+      function searchPerson() {
+        const input = document
+          .getElementById("searchInput")
+          .value.toLowerCase();
+        const resultsUl = document.getElementById("searchResults");
+        resultsUl.innerHTML = "";
+
+        if (input === "") return;
+        const filteredClients = clients.filter((c) =>
+          c.name.toLowerCase().includes(input),
+        );
+
+        filteredClients.forEach((client) => {
+          const li = document.createElement("li");
+          li.textContent = client.name;
+          li.onclick = () => generateReceipt(client);
+          resultsUl.appendChild(li);
+        });
+      }
+
+      // --- GENERATE RECEIPT ---
+      function generateReceipt(client) {
+        currentSelectedClient = client;
+        document.getElementById("btnContainer").classList.add("unlocked");
+
+        document.getElementById("r-name").textContent = client.name;
+
+        // DYNAMIC DATE FETCHING HERE
+        const options = { year: "numeric", month: "long", day: "numeric" };
+        document.getElementById("r-date").textContent =
+          new Date().toLocaleDateString("en-US", options);
+
+        const tbody = document.getElementById("r-items");
+        let tableHTML = "";
+
+        for (let i = 0; i < 12; i++) {
+          let tithe = client.monthlyTithes[i];
+          let displayTithe =
+            tithe > 0
+              ? tithe.toLocaleString(undefined, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })
+              : "0.00";
+          tableHTML += `<tr><td>${monthsList[i]}</td><td>${displayTithe}</td><td>0.00</td><td>${displayTithe}</td></tr>`;
+        }
+
+        let displayTotalTithe =
+          client.totalTithe > 0
+            ? "Php " +
+              client.totalTithe.toLocaleString(undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })
+            : "0.00";
+        let displayTotalOffering =
+          client.totalOffering > 0
+            ? "Php " +
+              client.totalOffering.toLocaleString(undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })
+            : "0.00";
+        let displayGrandTotal =
+          client.total > 0
+            ? "Php " +
+              client.total.toLocaleString(undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })
+            : "0.00";
+
+        tableHTML += `
+                <tr style="background-color: #f8fafc;"><td style="font-weight: bold;">Annual Summary</td><td style="font-weight: bold;">${displayTotalTithe}</td><td style="font-weight: bold;">${displayTotalOffering}</td><td style="font-weight: bold;">${displayGrandTotal}</td></tr>
+                <tr><td colspan="3" style="font-weight: 900; text-align: right; border-right: none; font-size: 15px;">TOTAL:</td><td style="font-weight: 900; font-size: 15px; color: #122b7c;">${displayGrandTotal}</td></tr>
+            `;
+
+        tbody.innerHTML = tableHTML;
+        document.getElementById("searchResults").innerHTML = "";
+        document.getElementById("searchInput").value = "";
+      }
+
+      // --- PDF DOWNLOAD ---
+      function downloadPDF() {
+        if (!currentSelectedClient) {
+          showToast("Please select a tither first!", "error");
+          return;
+        }
+
+        const element = document.getElementById("receipt-content");
+        const originalWidth = element.style.width;
+        element.style.width = "750px";
+        element.style.maxWidth = "none";
+
+        const safeFileName = currentSelectedClient.name
+          .replace(/[^a-z0-9]/gi, "_")
+          .toLowerCase();
+
+        const opt = {
+          margin: 0.3,
+          filename: `2025_Statement_${safeFileName}.pdf`,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 2, scrollX: 0, scrollY: 0 },
+          jsPDF: { unit: "in", format: "letter", orientation: "portrait" },
+          pagebreak: { mode: "avoid-all" },
+        };
+
+        showToast("Generating PDF... Please wait.", "success");
+
+        html2pdf()
+          .set(opt)
+          .from(element)
+          .save()
+          .then(() => {
+            element.style.width = originalWidth;
+            element.style.maxWidth = "100%";
+          });
+      }
+    </script>
+  </body>
+</html>
